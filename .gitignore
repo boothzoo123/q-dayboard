@@ -1,0 +1,13 @@
+# Local live task data (never commit personal tasks)
+tasks_data.json
+*.tmp
+
+# Build / release archives
+dist/
+*.zip
+
+# Python & OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
