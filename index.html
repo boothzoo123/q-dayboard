@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Q · 一日作战板</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)'/%3E%3Ccircle cx='30' cy='31' r='14.5' fill='none' stroke='%23ffffff' stroke-width='6.5'/%3E%3Cpath d='M38 39 L48 49' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='14' r='5.5' fill='%2322c55e' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <title>Dayflow · Q</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='52%25' stop-color='%23312e81'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3ClinearGradient id='tail' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23a5f3fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)'/%3E%3Crect x='2.75' y='2.75' width='58.5' height='58.5' rx='15.25' fill='none' stroke='rgba(255,255,255,0.2)' stroke-width='1.5'/%3E%3Ccircle cx='30' cy='30' r='14' fill='none' stroke='%23ffffff' stroke-width='5.6'/%3E%3Cpath d='M36.5 36.5 L47.5 47.5' fill='none' stroke='url(%23tail)' stroke-width='5.6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -21,6 +21,8 @@
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
+      --comment: #7c3aed;
+      --comment-fg: #ffffff;
       --c1: #ea580c;
       --c2: #0891b2;
       --c3: #7c3aed;
@@ -43,6 +45,8 @@
       --success: #3fb950;
       --warning: #d29922;
       --error: #f85149;
+      --comment: #a78bfa;
+      --comment-fg: #0d1117;
       --c1: #fb923c;
       --c2: #22d3ee;
       --c3: #a78bfa;
@@ -71,12 +75,17 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: var(--primary); color: var(--primary-fg);
-      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.24);
     }
     .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-title { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+    .brand-q-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 6px;
+      background: color-mix(in srgb, var(--comment) 12%, transparent);
+      color: var(--comment); border: 1px solid color-mix(in srgb, var(--comment) 28%, transparent);
+    }
     .pill-muted {
       font-size: 12px; padding: 2px 8px; border-radius: 999px;
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
@@ -472,6 +481,72 @@
     }
     .alert-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 2px; }
 
+    /* Task Comments（贴合任务卡片风格，紫色专属色区分） */
+    .op-comment-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 5px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      color: var(--muted); border: 1px solid transparent;
+      transition: background 130ms, color 130ms, border-color 130ms, opacity 130ms;
+    }
+    .op-comment-btn:hover { background: var(--card); color: var(--comment); }
+    .op-comment-btn.has-comments {
+      opacity: 1 !important;
+      color: var(--comment);
+      background: color-mix(in srgb, var(--comment) 12%, transparent);
+      border-color: color-mix(in srgb, var(--comment) 32%, transparent);
+      padding: 2px 6px;
+    }
+    .op-comment-btn.has-comments:hover {
+      background: color-mix(in srgb, var(--comment) 20%, transparent);
+    }
+    .op-comment-btn.is-open {
+      opacity: 1 !important;
+      background: var(--comment) !important;
+      border-color: var(--comment) !important;
+      color: var(--comment-fg) !important;
+      padding: 2px 6px;
+    }
+    .comment-drawer {
+      margin-top: 8px; padding: 8px; border-radius: 10px;
+      background: color-mix(in srgb, var(--comment) 4.5%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--comment) 22%, var(--border));
+      display: flex; flex-direction: column; gap: 6px;
+      user-select: text; -webkit-user-select: text; cursor: default;
+    }
+    .comment-list { display: flex; flex-direction: column; gap: 6px; max-height: 185px; overflow-y: auto; }
+    .comment-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 7px 9px 7px 10px; border-radius: 9px;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--comment) 18%, var(--border));
+      border-left: 3px solid var(--comment);
+      font-size: 12.5px; line-height: 1.42;
+      transition: border-color 120ms ease;
+    }
+    .comment-item:hover { border-color: color-mix(in srgb, var(--comment) 42%, var(--border)); border-left-color: var(--comment); }
+    .comment-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .comment-author {
+      font-weight: 700; font-size: 10.5px; padding: 0 5px; border-radius: 4px;
+      background: color-mix(in srgb, var(--comment) 14%, transparent);
+      color: var(--comment);
+    }
+    .comment-text { color: var(--fg); white-space: pre-wrap; word-break: break-word; }
+    .comment-del { color: var(--muted); font-size: 11px; padding: 1px 4px; opacity: 0; border-radius: 5px; flex-shrink: 0; transition: opacity 120ms, color 120ms; }
+    .comment-item:hover .comment-del { opacity: 0.85; }
+    .comment-del:hover { opacity: 1 !important; color: var(--error); }
+    .comment-form { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+    .comment-form input {
+      flex: 1; min-width: 0; padding: 6px 9px; border-radius: 8px; font-size: 12px;
+      background: var(--card); border: 1px solid var(--border); color: var(--fg); outline: none;
+      transition: border-color 120ms;
+    }
+    .comment-form input:focus { border-color: var(--comment); }
+    .comment-form button {
+      padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; flex-shrink: 0;
+      background: var(--comment); color: var(--comment-fg); transition: opacity 120ms;
+    }
+    .comment-form button:hover { opacity: 0.9; }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
@@ -489,10 +564,29 @@
   <div class="app">
     <header class="header">
       <div class="brand">
-        <div class="logo">Q</div>
+        <div class="logo" aria-label="Dayflow">
+          <svg width="38" height="38" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="52%" stop-color="#312e81"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </linearGradient>
+              <linearGradient id="logoTail" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#a5f3fc"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#logoBg)"/>
+            <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+            <circle cx="30" cy="30" r="14" fill="none" stroke="#ffffff" stroke-width="5.6"/>
+            <path d="M36.5 36.5 L47.5 47.5" fill="none" stroke="url(#logoTail)" stroke-width="5.6" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
           <div class="brand-row">
-            <span class="brand-title">一日作战板</span>
+            <span class="brand-title">Dayflow</span>
+            <span class="brand-q-tag mono">Q</span>
             <span id="liveClock" class="pill-muted mono">--:--</span>
             <span id="headerSummary" class="col-sub mono">0 / 0 完成</span>
             <span id="syncStatus" class="sync-dot" title="数据自动实时保存到本地服务器"><i></i>已连接</span>
@@ -813,12 +907,13 @@
     const COPY_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
     const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
     const BELL_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+    const COMMENT_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
 
     const TOP15_LIMIT = 15;
     const STORAGE_KEY = 'q_dayboard_online_v1';
     const THEME_KEY = 'q_dayboard_theme';
     const SOUND_KEY = 'q_dayboard_sound';
-    const BASE_TITLE = 'Q · 一日作战板';
+    const BASE_TITLE = 'Dayflow · Q';
 
     let store = {};
     const undoStack = [];
@@ -834,6 +929,8 @@
       editingId: null,
       editingMirror: false,
       editingLineId: null,
+      openCommentId: null,
+      openCommentMirror: false,
       copiedTaskId: null,
       confirmClear: false,
       dragTaskId: null,
@@ -1282,6 +1379,11 @@
       document.body.removeChild(ta);
     }
 
+    function nowCommentStamp() {
+      const d = new Date();
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
     function formatTaskCopyText(task) {
       const line = getLine(task.lineId);
       const proj = getProj(line.project);
@@ -1291,8 +1393,13 @@
       if (slot) parts.push(`[${slot.label}]`);
       parts.push(`[${PRIO[task.prio].label}]`);
       if (proj.id !== 'GLOBAL') parts.push(`[${proj.name}·${line.name}]`);
-      const mainLine = `${parts.join('')} ${task.title}`;
-      return task.note && task.note.trim() ? `${mainLine}\n  备注：${task.note.trim()}` : mainLine;
+      const out = [`${parts.join('')} ${task.title}`];
+      if (task.note && task.note.trim()) out.push(`  备注：${task.note.trim()}`);
+      const cmts = Array.isArray(task.comments) ? task.comments : [];
+      if (cmts.length) {
+        cmts.forEach(c => out.push(`  💬 [${c.createdAt}] ${c.text}`));
+      }
+      return out.join('\n');
     }
 
     // ============================================================
@@ -1675,6 +1782,7 @@
             id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             title: newTitle,
             note: newNote,
+            comments: Array.isArray(item.comments) ? item.comments : [],
             lineId: newLineId,
             prio: item.prio || 'high',
             zone: newZone,
@@ -1710,6 +1818,7 @@
           id: 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           title: newTitle,
           note: newNote,
+          comments: Array.isArray(item.comments) ? item.comments : [],
           lineId: newLineId,
           prio: item.prio || 'high',
           zone: newZone,
@@ -1938,6 +2047,8 @@
       const editRemindPre15 = Boolean(task.remindPre15);
       const noteText = (task.note || '').trim();
       const noteExpanded = state.expandedNotes.has(task.id);
+      const comments = Array.isArray(task.comments) ? task.comments : [];
+      const isCommentOpen = state.openCommentId === task.id && state.openCommentMirror === syncedMirror;
 
       return `
         <div class="task-card ${task.done ? 'is-done' : ''}"
@@ -2037,11 +2148,42 @@
                   </button>
                 `}
               </div>
+
+              ${isCommentOpen ? `
+                <div class="comment-drawer">
+                  ${comments.length > 0 ? `
+                    <div class="comment-list">
+                      ${comments.map(c => `
+                        <div class="comment-item">
+                          <div style="flex:1;min-width:0;">
+                            <div class="comment-meta">
+                              <span class="comment-author">${esc(c.author || 'Q')}</span>
+                              <span class="mono">${esc(c.createdAt || '')}</span>
+                            </div>
+                            <div class="comment-text">${esc(c.text)}</div>
+                          </div>
+                          <button type="button" data-action="del-comment" data-comment-id="${esc(c.id)}" class="comment-del" title="删除评论">✕</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<div class="col-sub" style="padding:2px 2px;">暂无跟进评论，记录一条最新进展吧</div>`}
+                  <form class="comment-form" data-comment-form="${esc(task.id)}">
+                    <input type="text" data-comment-input="${esc(task.id)}" autocomplete="off" placeholder="写评论跟进（回车发送）…" />
+                    <button type="submit">发送</button>
+                  </form>
+                </div>
+              ` : ''}
             `}
           </div>
 
           ${isEditing ? '' : `
           <div class="task-ops">
+            <button type="button" data-action="toggle-comments"
+              class="op-comment-btn ${isCommentOpen ? 'is-open' : (comments.length > 0 ? 'has-comments' : 'op-hover')}"
+              title="${isCommentOpen ? '点击收起评论' : (comments.length > 0 ? `已有 ${comments.length} 条评论（点击展开）` : '写跟进评论')}">
+              ${COMMENT_SVG}${comments.length > 0 ? `<span class="mono">${comments.length}</span>` : ''}
+            </button>
+
             <button type="button" data-action="quick-remind" class="op-icon ${remindInfo ? 'op-bell-on' : 'op-hover'}" title="${remindInfo ? `已设提醒 ${remindInfo.timeLabel}（点击关闭）` : '一键开启提前 15 分钟提醒'}">
               ${BELL_SVG}
             </button>
@@ -2189,6 +2331,11 @@
       if (state.editingLineId) {
         const sel = document.querySelector(`[data-task-id="${CSS.escape(state.editingLineId)}"] [data-action="change-line"]`);
         if (sel) sel.focus();
+      }
+      if (state.openCommentId) {
+        const mirrorVal = state.openCommentMirror ? '1' : '0';
+        const cInp = document.querySelector(`[data-task-id="${CSS.escape(state.openCommentId)}"][data-mirror="${mirrorVal}"] [data-comment-input]`);
+        if (cInp) cInp.focus();
       }
     }
 
@@ -2391,23 +2538,22 @@
 
       document.getElementById('copyBtn').addEventListener('click', () => {
         const all = getEffectiveDayTasks();
-        const done = all.filter(t => t.done).length;
-        const lines = [`Q · 一日作战日清 (${state.date})  完成 ${done}/${all.length}`, ''];
-        const fmt = t => `  ${t.done ? '✓' : '○'} ${formatTaskCopyText(t)}`;
-
+        const ordered = [];
         TIME_SLOTS.forEach(s => {
-          const list = all.filter(t => t.zone === s.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-          if (list.length) {
-            lines.push(`${s.label}`);
-            list.forEach(t => lines.push(fmt(t)));
-          }
+          all.filter(t => t.zone === s.id)
+            .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+            .forEach(t => ordered.push(t));
         });
-        const top = all.filter(t => t.zone === 'top15').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-        if (top.length) {
-          lines.push('', '待排期（最重要 15 件事）');
-          top.forEach(t => lines.push(fmt(t)));
+        all.filter(t => t.zone === 'top15')
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+          .forEach(t => ordered.push(t));
+
+        if (!ordered.length) {
+          showToast('今日暂无可复制的任务');
+          return;
         }
-        copyText(lines.join('\n'), '已复制日清摘要');
+        const text = ordered.map((t, i) => `${i + 1}. ${t.title}`).join('\n');
+        copyText(text, `已复制 ${ordered.length} 条任务`);
       });
 
       // 顶栏提醒设置 Popover & 测试提醒 & 浮窗交互
@@ -2692,8 +2838,8 @@
             closeCatalogModal();
             return;
           }
-          if (state.editingId || state.editingLineId || state.openCreatorZone) {
-            state.editingId = null; state.editingLineId = null; state.openCreatorZone = null; renderBoard();
+          if (state.editingId || state.editingLineId || state.openCreatorZone || state.openCommentId) {
+            state.editingId = null; state.editingLineId = null; state.openCreatorZone = null; state.openCommentId = null; renderBoard();
           }
         }
       });
@@ -2766,6 +2912,29 @@
           }
           saveStore();
           renderBoard();
+        } else if (action === 'toggle-comments') {
+          const isMirror = card.dataset.mirror === '1';
+          if (state.openCommentId === id && state.openCommentMirror === isMirror) {
+            state.openCommentId = null;
+          } else {
+            state.editingId = null;
+            state.editingLineId = null;
+            state.openCommentId = id;
+            state.openCommentMirror = isMirror;
+          }
+          renderBoard();
+        } else if (action === 'del-comment') {
+          const cId = act.dataset.commentId;
+          if (Array.isArray(task.comments)) {
+            const cIdx = task.comments.findIndex(c => c.id === cId);
+            if (cIdx !== -1) {
+              pushUndoSnapshot();
+              task.comments.splice(cIdx, 1);
+              saveStore();
+              renderBoard();
+              showToast('已删除评论', true);
+            }
+          }
         } else if (action === 'toggle-note') {
           if (state.expandedNotes.has(id)) state.expandedNotes.delete(id);
           else state.expandedNotes.add(id);
@@ -2887,6 +3056,27 @@
       });
 
       mainEl.addEventListener('submit', e => {
+        const cForm = e.target.closest('[data-comment-form]');
+        if (cForm) {
+          e.preventDefault();
+          const taskId = cForm.dataset.commentForm;
+          const inp = cForm.querySelector('[data-comment-input]');
+          const text = inp ? inp.value.trim() : '';
+          if (!text) { if (inp) inp.focus(); return; }
+          const found = findTaskRecord(taskId);
+          if (!found) return;
+          if (!Array.isArray(found.item.comments)) found.item.comments = [];
+          found.item.comments.push({
+            id: 'cm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            author: 'Q',
+            text,
+            createdAt: nowCommentStamp()
+          });
+          saveStore();
+          renderBoard();
+          showToast('评论已记录');
+          return;
+        }
         const form = e.target.closest('[data-slot-form]');
         if (!form) return;
         e.preventDefault();
@@ -2916,7 +3106,7 @@
 
       mainEl.addEventListener('pointerdown', e => {
         if (e.button !== 0) return;
-        if (e.target.closest('button, input, select, option, textarea')) return;
+        if (e.target.closest('button, input, select, option, textarea, .comment-drawer')) return;
         const card = e.target.closest('.task-card');
         if (!card) return;
         if (state.editingId === card.dataset.taskId || state.editingLineId === card.dataset.taskId) return;
@@ -3033,7 +3223,7 @@
     loadStore();
     setInterval(() => {
       updateClock();
-      if (!state.openCreatorZone && !state.editingId && !state.editingLineId && !state.dragTaskId) renderBoard();
+      if (!state.openCreatorZone && !state.editingId && !state.editingLineId && !state.openCommentId && !state.dragTaskId) renderBoard();
     }, 60000);
     setInterval(checkReminders, 10000);
     setTimeout(checkReminders, 1500);
